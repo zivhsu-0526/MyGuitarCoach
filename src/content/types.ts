@@ -56,6 +56,8 @@ export interface Unit {
     instructions: string[]
     tex: string
     bpm: number
+    /** 選用：打拍練習（不計分，只給回饋）。 */
+    tap?: RhythmTest
   }
 }
 
@@ -77,7 +79,8 @@ export interface Exam {
   quiz: Question[]
   /** 測驗通過門檻（百分比）。 */
   quizPass: number
-  rhythm?: RhythmTest
+  /** 節奏驗收；每一項都要通過。 */
+  rhythm?: RhythmTest[]
   performance: {
     instructions: string[]
     tex?: string

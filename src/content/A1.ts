@@ -247,7 +247,7 @@ const A1: Level = {
       { type: 'fret', prompt: '請點出「第 4 弦空弦」。', fromFret: 0, toFret: 4, answers: [{ string: 4, fret: 0 }] },
       { type: 'choice', prompt: '一個全音符等於幾個四分音符？', options: ['2 個', '3 個', '4 個', '8 個'], answer: 2 },
     ],
-    rhythm: {
+    rhythm: [{
       bpm: 60,
       bars: 8,
       pattern: [0, 1, 2, 3],
@@ -255,7 +255,7 @@ const A1: Level = {
       toleranceMs: 80,
       passAccuracy: 90,
       tex: ':4 0.6 0.6 0.6 0.6 | 0.6 0.6 0.6 0.6',
-    },
+    }],
     performance: {
       instructions: [
         '用 60 BPM 跟著節拍器（或播放範例）彈完下面 8 個小節。',

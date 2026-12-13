@@ -34,7 +34,7 @@ export default function ExamPage({ levelId, store }: { levelId: string; store: S
   const level = LEVELS[levelId]
   const [round, setRound] = useState(0)
   const [quizScore, setQuizScore] = useState<number | null>(null)
-  const [rhythmOk, setRhythmOk] = useState(false)
+  const [rhythmPass, setRhythmPass] = useState<boolean[]>([])
   const [checks, setChecks] = useState<boolean[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -52,7 +52,8 @@ export default function ExamPage({ levelId, store }: { levelId: string; store: S
   const already = store.passed.has(examId(levelId))
   const quizOk = quizScore !== null && quizScore >= exam.quizPass
   const perfOk = exam.performance.checklist.every((_, i) => checks[i])
-  const allOk = quizOk && (rhythmOk || !exam.rhythm) && perfOk
+  const rhythms = exam.rhythm ?? []
+  const allOk = quizOk && rhythms.every((_, i) => rhythmPass[i]) && perfOk
   let no = 0
 
   const finish = async () => {
@@ -105,12 +106,17 @@ export default function ExamPage({ levelId, store }: { levelId: string; store: S
         )}
       </Part>
 
-      {exam.rhythm && (
-        <Part no={++no} title="節奏驗收" passed={rhythmOk}>
-          {exam.rhythm.tex && <Score tex={exam.rhythm.tex} bpm={exam.rhythm.bpm} playable={false} />}
-          <TapTest test={exam.rhythm} onResult={(r) => r.accuracy >= exam.rhythm!.passAccuracy && setRhythmOk(true)} />
+      {rhythms.map((r, i) => (
+        <Part key={i} no={++no} title={rhythms.length > 1 ? `節奏驗收 ${i + 1}` : '節奏驗收'} passed={Boolean(rhythmPass[i])}>
+          {r.tex && <Score tex={r.tex} bpm={r.bpm} playable={false} />}
+          <TapTest
+            test={r}
+            onResult={(res) => {
+              if (res.accuracy >= r.passAccuracy) setRhythmPass((old) => { const n = [...old]; n[i] = true; return n })
+            }}
+          />
         </Part>
-      )}
+      ))}
 
       <Part no={++no} title="演奏驗收" passed={perfOk}>
         <ol className="steps">

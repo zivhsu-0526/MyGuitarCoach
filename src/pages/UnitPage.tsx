@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { findUnit, isUnlocked, nextStepInLevel, stepHref } from '../content'
+import { findUnit, isUnlocked, nextStepInLevel, reviewQuestions, stepHref } from '../content'
 import type { Block } from '../content/types'
 import Fretboard from '../components/Fretboard'
 import Metronome, { BpmControl } from '../components/Metronome'
 import Quiz from '../components/Quiz'
 import Score from '../components/Score'
+import TapTest from '../components/TapTest'
 import { localDate, useElapsed, type Store } from '../store'
 import type { SelfRating } from '../types'
 import { NotFound, levelTitle } from './LevelPage'
@@ -61,6 +62,8 @@ export default function UnitPage({ unitId, store }: { unitId: string; store: Sto
   const [saving, setSaving] = useState(false)
   const [finished, setFinished] = useState(false)
   const [error, setError] = useState('')
+  const [review] = useState(() => reviewQuestions(store.passed, unitId, 3))
+  const [reviewScore, setReviewScore] = useState<number | null>(null)
   const learnSec = useElapsed(tab === 'learn' && !finished)
   const practiceSec = useElapsed(tab === 'practice' && !finished)
 
@@ -144,6 +147,18 @@ export default function UnitPage({ unitId, store }: { unitId: string; store: Sto
 
       {tab === 'learn' ? (
         <>
+          {review.length > 0 && (
+            <section className="card">
+              <h3>複習（約 2 分鐘）</h3>
+              {reviewScore === null ? (
+                <Quiz questions={review} onDone={setReviewScore} />
+              ) : (
+                <p className="muted">
+                  複習完成，答對 {Math.round((reviewScore / 100) * review.length)} / {review.length} 題。接著看今天的新內容。
+                </p>
+              )}
+            </section>
+          )}
           <section className="card lesson">
             {unit.learn.map((b, i) => <BlockView key={i} block={b} />)}
           </section>
@@ -179,6 +194,12 @@ export default function UnitPage({ unitId, store }: { unitId: string; store: Sto
             </ol>
             <Score tex={unit.practice.tex} bpm={unit.practice.bpm} onTempoChange={setBpm} />
           </section>
+          {unit.practice.tap && (
+            <section className="card">
+              <h3>打拍練習（不計分）</h3>
+              <TapTest test={unit.practice.tap} onResult={() => {}} />
+            </section>
+          )}
           <section className="card">
             <h3>記錄今天的練習</h3>
             <form onSubmit={submit} className="record">

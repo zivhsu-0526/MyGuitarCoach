@@ -1,6 +1,6 @@
 import A1 from './A1'
 import B1 from './B1'
-import type { Level, Unit } from './types'
+import type { Level, Question, Unit } from './types'
 
 export const LEVELS: Record<string, Level> = { A1, B1 }
 
@@ -48,3 +48,16 @@ export function todayStep(passed: Set<string>): Step | null {
 }
 
 export const stepHref = (s: Step) => (s.kind === 'unit' ? `#/unit/${s.unitId}` : `#/exam/${s.levelId}`)
+
+/** 複習題：從已完成的其他單元的小測驗中隨機抽 n 題。 */
+export function reviewQuestions(passed: Set<string>, currentUnitId: string, n: number): Question[] {
+  const pool = Object.values(LEVELS)
+    .flatMap((l) => l.units)
+    .filter((u) => u.id !== currentUnitId && passed.has(u.id))
+    .flatMap((u) => u.quiz)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, n)
+}
