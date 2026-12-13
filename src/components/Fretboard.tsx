@@ -12,7 +12,7 @@ const INLAYS = [3, 5, 7, 9, 12]
 const STRING_NAMES = ['', '1', '2', '3', '4', '5', '6']
 
 export default function Fretboard({ board, onPick, marks = [] }: Props) {
-  const { fromFret, toFret, dots } = board
+  const { fromFret, toFret, dots, muted = [] } = board
   const first = Math.max(1, fromFret)
   const nFrets = toFret - first + 1
   const showOpen = fromFret === 0
@@ -46,6 +46,10 @@ export default function Fretboard({ board, onPick, marks = [] }: Props) {
       ))}
       {showOpen && <text x={x(0)} y={height - 8} textAnchor="middle" className="fb-label">空弦</text>}
 
+      {showOpen &&
+        muted.map((s) => (
+          <text key={`x-${s}`} x={x(0)} y={y(s) + 5} textAnchor="middle" className="fb-muted">✕</text>
+        ))}
       {dots.map((d) => (
         <g key={`${d.string}-${d.fret}`}>
           <circle cx={x(d.fret)} cy={y(d.string)} r={10} className={d.accent ? 'fb-dot accent' : 'fb-dot'} />

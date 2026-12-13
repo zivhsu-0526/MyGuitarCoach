@@ -14,6 +14,8 @@ export interface FretboardSpec {
   fromFret: number
   toFret: number
   dots: FretDot[]
+  /** 不彈的弦（和弦圖用），在琴枕左側畫 ✕。需要 fromFret 為 0。 */
+  muted?: number[]
 }
 
 export type Block =
@@ -79,6 +81,10 @@ export interface Exam {
   quiz: Question[]
   /** 測驗通過門檻（百分比）。 */
   quizPass: number
+  /** 每次抽幾題，預設 10。 */
+  quizSize?: number
+  /** 每題限時（秒）；超過算答錯。不設則不限時。 */
+  quizSecondsPerQuestion?: number
   /** 節奏驗收；每一項都要通過。 */
   rhythm?: RhythmTest[]
   performance: {

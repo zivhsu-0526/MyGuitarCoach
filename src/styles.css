@@ -185,3 +185,5 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 0.3rem; }
 .tap-big { font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
 input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0; }
 .fb-dot-text.small { font-size: 8.5px; }
+.fb-muted { fill: var(--err); font-size: 14px; font-weight: 700; }
+.quiz-clock { float: right; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }

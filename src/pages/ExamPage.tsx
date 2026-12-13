@@ -40,7 +40,7 @@ export default function ExamPage({ levelId, store }: { levelId: string; store: S
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => (level ? sample(level.exam.quiz, QUIZ_SIZE) : []), [level, round])
+  const questions = useMemo(() => (level ? sample(level.exam.quiz, level.exam.quizSize ?? QUIZ_SIZE) : []), [level, round])
 
   if (!level) return <NotFound what="這個 Level 的內容還在製作中。" />
   if (!isUnlocked(levelId, store.passed)) return <NotFound what="這個 Level 尚未解鎖。" />
@@ -92,8 +92,11 @@ export default function ExamPage({ levelId, store }: { levelId: string; store: S
       <Part no={++no} title="樂理測驗" passed={quizOk}>
         {quizScore === null ? (
           <>
-            <p className="muted small">共 {questions.length} 題，答對 {exam.quizPass}% 以上通過。</p>
-            <Quiz key={round} questions={questions} onDone={setQuizScore} />
+            <p className="muted small">
+              共 {questions.length} 題，答對 {exam.quizPass}% 以上通過。
+              {exam.quizSecondsPerQuestion ? `每題限時 ${exam.quizSecondsPerQuestion} 秒。` : ''}
+            </p>
+            <Quiz key={round} questions={questions} onDone={setQuizScore} secondsPerQuestion={exam.quizSecondsPerQuestion} />
           </>
         ) : (
           <p>

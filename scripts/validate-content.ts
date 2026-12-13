@@ -35,6 +35,7 @@ function checkTex(where: string, tex: string) {
 
 function checkBoard(where: string, b: FretboardSpec) {
   if (b.fromFret < 0 || b.toFret <= b.fromFret || b.toFret > 22) err(where, '指板範圍不合法')
+  if (b.muted?.length && b.fromFret !== 0) err(where, 'muted 需要 fromFret 為 0')
   const seen = new Set<string>()
   for (const d of b.dots) {
     if (d.string < 1 || d.string > 6) err(where, `弦號 ${d.string} 不合法`)
@@ -94,7 +95,7 @@ for (const [id, level] of Object.entries(levels)) {
     if (u.practice.instructions.length < 2) err(w, '練習步驟太少')
   })
   const w = `${id} 驗收`
-  checkQuiz(`${w} 測驗`, level.exam.quiz, 12)
+  checkQuiz(`${w} 測驗`, level.exam.quiz, Math.max(12, level.exam.quizSize ?? 0))
   level.exam.rhythm?.forEach((r, i) => checkRhythm(`${w} 節奏 ${i + 1}`, r))
   if (level.exam.performance.tex) checkTex(`${w} 演奏譜`, level.exam.performance.tex)
   if (!level.exam.performance.checklist.length) err(w, '沒有檢核表')
