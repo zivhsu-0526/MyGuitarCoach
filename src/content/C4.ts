@@ -71,6 +71,9 @@ function fing(tex: string, lf: Lf): string {
     .join(' ')
 }
 
+/** 加過指法之後，把藍調音 E♭（第 5 弦 6 格、第 3 弦 8 格）在五線譜上寫成降記號。 */
+const flat = (tex: string): string => tex.replace(/(?<![\d.])(6\.5|8\.3)\{/g, '$1{acc b ')
+
 /** 幫整段八分音符加上撥弦方向：每小節從下撥開始，下、上交替。只用在全是八分音符的小節。 */
 function pick(tex: string): string {
   let i = 0
@@ -136,15 +139,15 @@ const LINK_5_1 = ':8 3.5{lf 3} 5.5{lf 5} 2.4{lf 2} 5.4{lf 5} :4 2.3{sl lf 2} 5.3
 const BLUES_UP = ['5.6', '8.6', '5.5', '6.5', '7.5', '5.4', '7.4', '5.3', '7.3', '8.3', '5.2', '8.2', '5.1', '8.1']
 /** 八分音符上行 14 個音、下行 14 個音，最後用二分音符停在根音，剛好 4 小節。 */
 const BLUES_UPDOWN = `${bars([...BLUES_UP, ...[...BLUES_UP].reverse()], 8, ':8')} :2 5.6`
-const BLUE_LICK_UP = ':8 5.5 6.5 7.5 5.4 :2 7.4'
-const BLUE_LICK_DOWN = ':8 5.2 8.3 7.3 5.3 :2 7.4'
+const BLUE_LICK_UP = ':8 5.5 6.5{acc b} 7.5 5.4 :2 7.4'
+const BLUE_LICK_DOWN = ':8 5.2 8.3{acc b} 7.3 5.3 :2 7.4'
 const BLUE_LICK_BEND = ':4 7.3{b (0 2 0)} :8 5.3 7.4 :2 7.4'
 
 // ── C4-8：原創 solo，Box 1 → Box 2 → Box 3 ───────────────────
-const SOLO_1 = ':8 5.5 6.5 7.5 5.4 :4 7.4 :8 5.3 7.3 | :8 5.2 7.3 :2 5.3 :4 r'
+const SOLO_1 = ':8 5.5 6.5{acc b} 7.5 5.4 :4 7.4 :8 5.3 7.3 | :8 5.2 7.3 :2 5.3 :4 r'
 const SOLO_2 = ':8 5.4 7.4 :4 5.3 7.3{sl} 9.3 | :8 8.2 10.2 :4 8.2 :2 10.2'
 const SOLO_3 = ':8 10.2 8.1 10.1 8.1 :4 10.2 :8 8.2 10.2 | :4 10.2{sl} 13.2 :8 10.1 12.1 :4 10.1'
-const SOLO_4 = ':8 12.1 11.1 10.1 13.2 :4 10.2 :8 12.3 10.2 | :1 10.2{v}'
+const SOLO_4 = ':8 12.1 11.1{acc b} 10.1 13.2 :4 10.2 :8 12.3 10.2 | :1 10.2{v}'
 const SOLO = [SOLO_1, SOLO_2, SOLO_3, SOLO_4].join(' | ')
 
 // ── 驗收：Box 1 上下行 → 上行到第 3 弦 → 滑進 Box 2 → Box 2 下行、上行 → 停在根音 ──
@@ -853,7 +856,7 @@ const C4: Level = {
         {
           type: 'score',
           caption: '藍調音階上行再下行。有藍調音的兩條弦是 3 個音，其他弦還是 2 個音',
-          tex: fing(BLUES_UPDOWN, lf1),
+          tex: flat(fing(BLUES_UPDOWN, lf1)),
           bpm: 60,
         },
         {
@@ -934,7 +937,7 @@ const C4: Level = {
           '第 5–7 小節：三個小樂句。E♭ 只佔半拍，不要停留。第 7 小節是在第 3 弦第 7 格推半音再放回來。',
           '速度 60，降到 50 也可以。彈完自己試試：在 Box 1 隨便彈一句，中間路過一次 E♭，最後停在 A。',
         ],
-        tex: `${fing(BLUES_UPDOWN, lf1)} | ${BLUE_LICK_UP} | ${BLUE_LICK_DOWN} | ${BLUE_LICK_BEND} | :1 7.4`,
+        tex: `${flat(fing(BLUES_UPDOWN, lf1))} | ${BLUE_LICK_UP} | ${BLUE_LICK_DOWN} | ${BLUE_LICK_BEND} | :1 7.4`,
         bpm: 60,
       },
     },
@@ -1006,7 +1009,7 @@ const C4: Level = {
         {
           type: 'choice',
           prompt: '這個小節的前三個音（第 1 弦 12、11、10 格）依序是什麼音名？',
-          tex: ':8 12.1 11.1 10.1 13.2 :4 10.2 :8 12.3 10.2',
+          tex: ':8 12.1 11.1{acc b} 10.1 13.2 :4 10.2 :8 12.3 10.2',
           options: ['E、E♭、D', 'G、F、E', 'D、E♭、E', 'E、D、C'],
           answer: 0,
           explain: '第 1 弦第 12 格是 E、第 10 格是 D，中間的第 11 格是藍調音 E♭。',

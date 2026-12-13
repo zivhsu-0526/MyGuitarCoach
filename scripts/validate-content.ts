@@ -29,7 +29,8 @@ function checkTex(where: string, tex: string) {
       beats += len
       for (const n of b.notes) if (n.fret < 0 || n.fret > 22) err(where, `第 ${i + 1} 小節格數 ${n.fret} 超出範圍`)
     }
-    if (Math.abs(beats - 4) > 1e-6) err(where, `第 ${i + 1} 小節是 ${beats} 拍，應為 4 拍：${tex}`)
+    const want = (bar.masterBar.timeSignatureNumerator * 4) / bar.masterBar.timeSignatureDenominator
+    if (Math.abs(beats - want) > 1e-6) err(where, `第 ${i + 1} 小節是 ${beats} 拍，應為 ${want} 拍：${tex}`)
   })
 }
 

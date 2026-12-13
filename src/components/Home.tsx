@@ -33,7 +33,7 @@ export default function Home({ store }: { store: Store }) {
             </a>
           </div>
         ) : (
-          <p className="muted">目前開放的內容都完成了，新課程製作中。</p>
+          <p className="muted">35 個 Level 全部通過了，恭喜！之後可以回到任何一課複習，或挑弱的地方再練。</p>
         )}
       </section>
 
