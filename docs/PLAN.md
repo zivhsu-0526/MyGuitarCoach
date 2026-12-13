@@ -145,7 +145,7 @@
 | 節拍器／打拍驗收 | Web Audio API | 計時精準 |
 | 登入 | Google Identity Services（取得 ID token） | 只需登入，不需要額外授權畫面 |
 | 資料儲存 | Google Sheet + Google Apps Script Web App 當 API | 免伺服器、免費；Apps Script 驗證 ID token 後讀寫試算表 |
-| 部署 | GitHub Pages | 純靜態網站 |
+| 部署 | Netlify | 純靜態網站 |
 
 **Google Sheet 結構**
 

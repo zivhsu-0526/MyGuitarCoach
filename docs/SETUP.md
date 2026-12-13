@@ -9,7 +9,7 @@
 3. 「憑證」→「建立憑證」→「OAuth 用戶端 ID」→ 應用程式類型選「網頁應用程式」。
 4. 「已授權的 JavaScript 來源」加入：
    - `http://localhost:5173`（本機開發）
-   - 你的正式網址來源，例如 `https://zivhsu-0526.github.io`（只填到網域，不含路徑）
+   - 你的正式網址來源，例如 `https://你的站名.netlify.app`（只填到網域，不含路徑）
 5. 建立後複製「用戶端 ID」（結尾是 `.apps.googleusercontent.com`）。不需要用戶端密鑰。
 
 ## 2. 建立 Google Sheet 與 Apps Script
@@ -41,7 +41,14 @@ VITE_API_URL=你的 Apps Script 網址
 
 然後執行 `npm install`、`npm run dev`，開啟 <http://localhost:5173>。
 
-**GitHub Pages**：到 repo 的 Settings →「Secrets and variables」→「Actions」→「Variables」分頁，新增兩個 Repository variable：`VITE_GOOGLE_CLIENT_ID`、`VITE_API_URL`。再到 Settings →「Pages」把 Source 設為「GitHub Actions」。之後每次推送到 `main` 會自動部署。
+**Netlify（正式網站）**：
+
+1. 在 Netlify 按「Add new site」→「Import an existing project」，選這個 GitHub repo，分支選 `main`。建置指令與發布目錄已寫在 `netlify.toml`（`npm run build`、`dist`），不用另外填。
+2. 到「Site configuration」→「Environment variables」新增兩個變數：`VITE_GOOGLE_CLIENT_ID`、`VITE_API_URL`，值同上。
+3. 到「Deploys」按「Trigger deploy」→「Deploy site」重新建置。這兩個值是在建置時寫進網站的，所以**每次改了變數都要重新部署**才會生效。
+4. 回到步驟 1 的 OAuth 用戶端，把 Netlify 網址（例如 `https://你的站名.netlify.app`，之後若綁自訂網域也要加）加進「已授權的 JavaScript 來源」。沒加的話登入按鈕會出錯。
+
+連接 Google 的設定就只有這兩個變數，程式碼裡沒有寫死任何帳號相關的值。兩個都沒設時網站會以示範模式執行。
 
 這兩個值不是機密：Client ID 本來就會出現在網頁裡，Apps Script 也只接受通過 Google 驗證、且發給這個 Client ID 的登入憑證。
 
