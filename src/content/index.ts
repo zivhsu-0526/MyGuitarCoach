@@ -1,19 +1,26 @@
 import A1 from './A1'
 import A2 from './A2'
 import A3 from './A3'
+import A4 from './A4'
 import B1 from './B1'
 import B2 from './B2'
+import B3 from './B3'
 import C1 from './C1'
 import C2 from './C2'
+import C3 from './C3'
 import D1 from './D1'
+import D2 from './D2'
 import E1 from './E1'
 import E2 from './E2'
+import E3 from './E3'
 import F1 from './F1'
 import F2 from './F2'
+import F3 from './F3'
 import G1 from './G1'
+import G2 from './G2'
 import type { Level, Question, Unit } from './types'
 
-export const LEVELS: Record<string, Level> = { A1, B1, F1, E1, A2, G1, C1, D1, B2, E2, A3, C2, F2 }
+export const LEVELS: Record<string, Level> = { A1, B1, F1, E1, A2, G1, C1, D1, B2, E2, A3, C2, F2, D2, B3, E3, A4, C3, G2, F3 }
 
 /** 建議學習順序（見 docs/PLAN.md 第 4 節）。 */
 export const STAGE_ORDER = [

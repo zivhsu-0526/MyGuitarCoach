@@ -50,6 +50,15 @@ export default function Score({ tex, bpm, playable = true, caption, onTempoChang
     api.error.on((e) => setError(e.message))
     api.playerReady.on(() => setReady(true))
     api.playerStateChanged.on((e) => setPlaying(e.state === alphaTab.synth.PlayerState.Playing))
+    // 推弦預設會在整個音符的長度內慢慢滑上去；改成「很快推到目標音再撐住」，比較像真的推弦。
+    api.scoreLoaded.on((score) => {
+      for (const track of score.tracks)
+        for (const staff of track.staves)
+          for (const bar of staff.bars)
+            for (const voice of bar.voices)
+              for (const beat of voice.beats)
+                for (const note of beat.notes) if (note.hasBend) note.bendStyle = alphaTab.model.BendStyle.Fast
+    })
     api.metronomeVolume = 1
     api.countInVolume = 1
     api.tex(`\\tempo ${bpm} . ${tex}`)
