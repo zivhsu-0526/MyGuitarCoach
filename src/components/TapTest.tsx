@@ -3,6 +3,9 @@ import { audioContext, startMetronome, type MetronomeRun } from '../audio/metron
 import { scoreTaps, type RhythmResult } from '../audio/rhythm'
 import type { RhythmTest } from '../content/types'
 
+/** 可以用來打拍的按鍵；F 和 J 讓兩手交替，打十六分音符比較輕鬆。 */
+const TAP_KEYS = new Set(['Space', 'KeyF', 'KeyJ'])
+
 type Phase = 'idle' | 'countin' | 'running' | 'done'
 const BEATS = 4
 
@@ -68,7 +71,7 @@ export default function TapTest({ test, onResult }: { test: RhythmTest; onResult
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return
+      if (!TAP_KEYS.has(e.code) || e.repeat) return
       if (phaseRef.current === 'countin' || phaseRef.current === 'running') {
         e.preventDefault()
         tap(e.timeStamp)
@@ -88,7 +91,7 @@ export default function TapTest({ test, onResult }: { test: RhythmTest; onResult
         <strong className="count">{test.count}</strong>
       </p>
       <p className="muted small">
-        按「開始」後會先有 4 下預備拍，接著跟著節拍器按<strong>空白鍵</strong>或點下方的大按鈕。通過標準：準確率 ≥ {test.passAccuracy}%（誤差 ±{test.toleranceMs} 毫秒內算命中）。
+        按「開始」後會先有 4 下預備拍，接著跟著節拍器按<strong>空白鍵</strong>或點下方的大按鈕（音符很密時，可以用 <strong>F</strong> 和 <strong>J</strong> 兩個鍵左右手交替）。通過標準：準確率 ≥ {test.passAccuracy}%（誤差 ±{test.toleranceMs} 毫秒內算命中）。
       </p>
 
       <div
