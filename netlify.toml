@@ -1,0 +1,19 @@
+# Netlify 部署設定。
+# 連接 Google 的兩個值不寫在這裡，請到 Netlify 的
+# Site configuration → Environment variables 設定（見 docs/SETUP.md）：
+#   VITE_GOOGLE_CLIENT_ID  Google OAuth 用戶端 ID
+#   VITE_API_URL           Apps Script 網頁應用程式網址（結尾 /exec）
+# 兩個都沒設時，網站會以示範模式執行。
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 檔名帶有內容雜湊的資源可以長期快取
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

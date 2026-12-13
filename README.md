@@ -14,6 +14,10 @@ npm run dev
 
 未設定 `.env.local` 時以示範模式執行，進度存在瀏覽器 localStorage。
 
+## 部署
+
+架在 Netlify：建置設定在 `netlify.toml`，連接 Google 的兩個值（`VITE_GOOGLE_CLIENT_ID`、`VITE_API_URL`）在 Netlify 的 Environment variables 設定，步驟見 [docs/SETUP.md](docs/SETUP.md)。推送到 `main` 會自動部署。
+
 ## 結構
 
 - `src/` React + TypeScript 前端
