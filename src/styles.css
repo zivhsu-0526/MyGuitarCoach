@@ -184,3 +184,4 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 0.3rem; }
 .tap-pad.flash { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 .tap-big { font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
 input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0; }
+.fb-dot-text.small { font-size: 8.5px; }

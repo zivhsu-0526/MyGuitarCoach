@@ -49,7 +49,11 @@ export default function Fretboard({ board, onPick, marks = [] }: Props) {
       {dots.map((d) => (
         <g key={`${d.string}-${d.fret}`}>
           <circle cx={x(d.fret)} cy={y(d.string)} r={10} className={d.accent ? 'fb-dot accent' : 'fb-dot'} />
-          {d.label && <text x={x(d.fret)} y={y(d.string) + 4} textAnchor="middle" className="fb-dot-text">{d.label}</text>}
+          {d.label && (
+            <text x={x(d.fret)} y={y(d.string) + (d.label.length > 1 ? 3.5 : 4)} textAnchor="middle" className={d.label.length > 1 ? 'fb-dot-text small' : 'fb-dot-text'}>
+              {d.label}
+            </text>
+          )}
         </g>
       ))}
 
