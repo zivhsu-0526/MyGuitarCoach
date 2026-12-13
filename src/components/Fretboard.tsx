@@ -8,7 +8,7 @@ interface Props {
   marks?: (FretPos & { ok: boolean })[]
 }
 
-const INLAYS = [3, 5, 7, 9, 12]
+const INLAYS = [3, 5, 7, 9, 12, 15, 17, 19, 21]
 const STRING_NAMES = ['', '1', '2', '3', '4', '5', '6']
 
 export default function Fretboard({ board, onPick, marks = [] }: Props) {
