@@ -36,7 +36,11 @@ function doGet() {
 
 var ACTIONS = {
   load: function (user) {
-    return { profile: upsertUser(user), progress: readProgress(user.userId) };
+    return {
+      profile: upsertUser(user),
+      progress: readProgress(user.userId),
+      practiceDates: readPracticeDates(user.userId),
+    };
   },
   updateNickname: function (user, req) {
     var nickname = cleanNickname(req.nickname);
@@ -47,6 +51,9 @@ var ACTIONS = {
   },
   saveProgress: function (user, req) {
     return saveProgress(user.userId, req);
+  },
+  logPractice: function (user, req) {
+    return logPractice(user.userId, req);
   },
 };
 
@@ -176,6 +183,30 @@ function saveProgress(userId, req) {
   if (rowIndex > 0) sheet.getRange(rowIndex, 1, 1, values.length).setValues([values]);
   else sheet.appendRow(values);
   return entry;
+}
+
+function readPracticeDates(userId) {
+  var seen = {};
+  dataRows(getSheet('PracticeLog'), SHEETS.PracticeLog.length).forEach(function (r) {
+    if (r[0] === userId) seen[r[1]] = true;
+  });
+  return Object.keys(seen).sort();
+}
+
+function logPractice(userId, req) {
+  var date = String(req.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('date 格式錯誤');
+  var unitId = String(req.unitId || '');
+  if (!/^[A-Za-z0-9:_-]{1,40}$/.test(unitId)) throw new Error('unitId 格式錯誤');
+  if (['easy', 'ok', 'hard'].indexOf(req.selfRating) < 0) throw new Error('selfRating 格式錯誤');
+  getSheet('PracticeLog').appendRow([
+    userId, date, unitId,
+    optionalNumber(req.learnMinutes, 0, 600) || 0,
+    optionalNumber(req.practiceMinutes, 0, 600) || 0,
+    optionalNumber(req.bpm, 1, 400) || '',
+    req.selfRating,
+  ]);
+  return { date: date };
 }
 
 function json(obj) {

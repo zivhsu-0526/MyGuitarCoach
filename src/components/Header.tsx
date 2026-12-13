@@ -2,25 +2,18 @@ interface Props {
   nickname: string
   picture: string
   demo: boolean
-  view: 'home' | 'settings'
-  onNavigate: (v: 'home' | 'settings') => void
+  current: 'home' | 'settings'
   onSignOut: () => void
 }
 
-export default function Header({ nickname, picture, demo, view, onNavigate, onSignOut }: Props) {
+export default function Header({ nickname, picture, demo, current, onSignOut }: Props) {
   return (
     <header className="header">
-      <button className="brand" onClick={() => onNavigate('home')}>
-        🎸 MyGuitarCoach
-      </button>
+      <a className="brand" href="#/">🎸 MyGuitarCoach</a>
       {demo && <span className="badge">示範模式</span>}
       <nav>
-        <button className={view === 'home' ? 'tab active' : 'tab'} onClick={() => onNavigate('home')}>
-          課程
-        </button>
-        <button className={view === 'settings' ? 'tab active' : 'tab'} onClick={() => onNavigate('settings')}>
-          設定
-        </button>
+        <a className={current === 'home' ? 'tab active' : 'tab'} href="#/">課程</a>
+        <a className={current === 'settings' ? 'tab active' : 'tab'} href="#/settings">設定</a>
       </nav>
       <div className="user">
         {picture && <img src={picture} alt="" referrerPolicy="no-referrer" />}

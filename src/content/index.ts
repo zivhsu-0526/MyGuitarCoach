@@ -1,0 +1,50 @@
+import A1 from './A1'
+import B1 from './B1'
+import type { Level, Unit } from './types'
+
+export const LEVELS: Record<string, Level> = { A1, B1 }
+
+/** 建議學習順序（見 docs/PLAN.md 第 4 節）。 */
+export const STAGE_ORDER = [
+  'A1', 'B1', 'F1', 'E1', 'A2', 'G1',
+  'C1', 'D1', 'B2', 'E2', 'A3', 'C2', 'F2',
+  'D2', 'B3', 'E3', 'A4', 'C3', 'G2', 'F3',
+  'D3', 'D4', 'C4', 'B4', 'G3', 'F4', 'E4',
+  'A5', 'B5', 'C5', 'D5', 'E5', 'F5', 'G4', 'G5',
+]
+
+export const examId = (levelId: string) => `${levelId}:exam`
+
+export function findUnit(unitId: string): { level: Level; unit: Unit; index: number } | null {
+  const level = LEVELS[unitId.split('-')[0]]
+  const index = level?.units.findIndex((u) => u.id === unitId) ?? -1
+  return level && index >= 0 ? { level, unit: level.units[index], index } : null
+}
+
+export type Step = { kind: 'unit'; levelId: string; unitId: string } | { kind: 'exam'; levelId: string }
+
+/** 某個 Level 是否已解鎖：Level 1 一律開放，其餘需通過同課程的前一級驗收。 */
+export function isUnlocked(levelId: string, passed: Set<string>): boolean {
+  const n = Number(levelId.slice(1))
+  return n === 1 || passed.has(examId(`${levelId[0]}${n - 1}`))
+}
+
+/** 在一個 Level 裡的下一步：第一個未完成的單元，或驗收；全部完成則為 null。 */
+export function nextStepInLevel(level: Level, passed: Set<string>): Step | null {
+  const unit = level.units.find((u) => !passed.has(u.id))
+  if (unit) return { kind: 'unit', levelId: level.id, unitId: unit.id }
+  return passed.has(examId(level.id)) ? null : { kind: 'exam', levelId: level.id }
+}
+
+/** 今日課程：依建議順序找第一個已解鎖、有內容、尚未完成的 Level。 */
+export function todayStep(passed: Set<string>): Step | null {
+  for (const id of STAGE_ORDER) {
+    const level = LEVELS[id]
+    if (!level || !isUnlocked(id, passed)) continue
+    const step = nextStepInLevel(level, passed)
+    if (step) return step
+  }
+  return null
+}
+
+export const stepHref = (s: Step) => (s.kind === 'unit' ? `#/unit/${s.unitId}` : `#/exam/${s.levelId}`)

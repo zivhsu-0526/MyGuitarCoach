@@ -1,5 +1,5 @@
 import { API_URL, NICKNAME_MAX } from './config'
-import type { ProgressEntry, ProgressInput, UserData } from './types'
+import type { PracticeInput, ProgressEntry, ProgressInput, UserData } from './types'
 
 export class AuthExpiredError extends Error {}
 
@@ -15,6 +15,7 @@ export interface Api {
   load(): Promise<UserData>
   updateNickname(nickname: string): Promise<string>
   saveProgress(input: ProgressInput): Promise<ProgressEntry>
+  logPractice(input: PracticeInput): Promise<void>
 }
 
 /** 正式模式：呼叫 Google Apps Script Web App，資料存在 Google Sheet。 */
@@ -39,6 +40,9 @@ export function remoteApi(idToken: string): Api {
     updateNickname: async (nickname) =>
       (await call<{ nickname: string }>('updateNickname', { nickname: validateNickname(nickname) })).nickname,
     saveProgress: (input) => call<ProgressEntry>('saveProgress', input),
+    logPractice: async (input) => {
+      await call('logPractice', input)
+    },
   }
 }
 
@@ -47,10 +51,14 @@ export function localApi(user: { userId: string; email: string; name: string }):
   const key = `mgc-demo:${user.userId}`
   const read = (): UserData => {
     const raw = localStorage.getItem(key)
-    if (raw) return JSON.parse(raw) as UserData
+    if (raw) {
+      const saved = JSON.parse(raw) as UserData
+      return { ...saved, practiceDates: saved.practiceDates ?? [] }
+    }
     return {
       profile: { userId: user.userId, email: user.email, nickname: user.name, createdAt: new Date().toISOString() },
       progress: [],
+      practiceDates: [],
     }
   }
   const write = (data: UserData) => localStorage.setItem(key, JSON.stringify(data))
@@ -81,6 +89,11 @@ export function localApi(user: { userId: string; email: string; name: string }):
       data.progress = [...data.progress.filter((p) => p.unitId !== input.unitId), entry]
       write(data)
       return entry
+    },
+    async logPractice(input) {
+      const data = read()
+      if (!data.practiceDates.includes(input.date)) data.practiceDates.push(input.date)
+      write(data)
     },
   }
 }

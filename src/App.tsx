@@ -2,20 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthExpiredError, localApi, remoteApi } from './api'
 import { googleSignOut } from './google'
 import { loadSession, saveSession, type Session } from './session'
+import { useHashPath, type Store } from './store'
 import type { UserData } from './types'
 import LoginPage from './components/LoginPage'
 import Header from './components/Header'
 import Home from './components/Home'
 import Settings from './components/Settings'
-
-type View = 'home' | 'settings'
+import LevelPage from './pages/LevelPage'
+import UnitPage from './pages/UnitPage'
+import ExamPage from './pages/ExamPage'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession)
   const [data, setData] = useState<UserData | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [view, setView] = useState<View>('home')
+  const path = useHashPath()
 
   const api = useMemo(() => {
     if (!session) return null
@@ -34,7 +36,7 @@ export default function App() {
     setSession(null)
     setData(null)
     setError('')
-    setView('home')
+    window.location.hash = ''
     setNotice(message)
   }, [])
 
@@ -61,7 +63,27 @@ export default function App() {
 
   useEffect(load, [load])
 
+  const store = useMemo<Store | null>(() => {
+    if (!data || !api) return null
+    const byId = new Map(data.progress.map((p) => [p.unitId, p]))
+    return {
+      data,
+      passed: new Set(data.progress.filter((p) => p.status === 'passed').map((p) => p.unitId)),
+      entry: (id) => byId.get(id),
+      async saveProgress(input) {
+        const saved = await guard(api.saveProgress(input))
+        setData((d) => d && { ...d, progress: [...d.progress.filter((p) => p.unitId !== saved.unitId), saved] })
+      },
+      async logPractice(input) {
+        await guard(api.logPractice(input))
+        setData((d) => d && { ...d, practiceDates: [...new Set([...d.practiceDates, input.date])] })
+      },
+    }
+  }, [data, api, guard])
+
   if (!session || !api) return <LoginPage onSignIn={signIn} notice={notice} />
+
+  const [, page, arg] = path.split('/')
 
   return (
     <div className="app">
@@ -69,8 +91,7 @@ export default function App() {
         nickname={data?.profile.nickname ?? session.name}
         picture={session.picture}
         demo={session.demo}
-        view={view}
-        onNavigate={setView}
+        current={page === 'settings' ? 'settings' : 'home'}
         onSignOut={() => signOut()}
       />
       <main>
@@ -79,18 +100,24 @@ export default function App() {
             <p className="error" role="alert">讀取資料失敗：{error}</p>
             <button onClick={load}>重試</button>
           </div>
-        ) : !data ? (
+        ) : !store ? (
           <p className="muted">讀取進度中…</p>
-        ) : view === 'home' ? (
-          <Home data={data} />
-        ) : (
+        ) : page === 'settings' ? (
           <Settings
-            profile={data.profile}
+            profile={store.data.profile}
             onSave={async (nickname) => {
               const saved = await guard(api.updateNickname(nickname))
               setData((d) => d && { ...d, profile: { ...d.profile, nickname: saved } })
             }}
           />
+        ) : page === 'level' ? (
+          <LevelPage key={arg} levelId={arg} store={store} />
+        ) : page === 'unit' ? (
+          <UnitPage key={arg} unitId={arg} store={store} />
+        ) : page === 'exam' ? (
+          <ExamPage key={arg} levelId={arg} store={store} />
+        ) : (
+          <Home store={store} />
         )}
       </main>
     </div>
